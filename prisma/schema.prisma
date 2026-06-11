@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  role          Role      @default(STUDENT)
+  image         String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts           Account[]
+  sessions           Session[]
+  solved             SolvedQuestion[]
+  // Relations for Shortlist
+  shortlistsGiven    Shortlist[]      @relation("CoordinatorShortlists")
+  shortlistsReceived Shortlist[]      @relation("StudentShortlists")
+
+  interviewsAsStudent    MockInterview[] @relation("StudentInterviews")
+  interviewsAsCoordinator MockInterview[] @relation("CoordinatorInterviews")
+    password  String? 
+
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Company {
+  id         String      @id @default(cuid())
+  name       String      @unique
+  logo       String? // URL to logo image (optional)
+  createdAt  DateTime    @default(now())
+  questions  Question[]
+  shortlists Shortlist[]
+}
+
+model Question {
+  id          String           @id @default(cuid())
+  title       String
+  description String           @db.Text // problem statement
+  difficulty  Difficulty       @default(MEDIUM)
+  companyId   String
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  solvedBy    SolvedQuestion[]
+  createdAt   DateTime         @default(now())
+}
+
+model SolvedQuestion {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  solvedAt   DateTime @default(now())
+
+  @@unique([userId, questionId])
+}
+
+model Shortlist {
+  id            String   @id @default(cuid())
+  coordinatorId String
+  coordinator   User     @relation("CoordinatorShortlists", fields: [coordinatorId], references: [id])
+  studentId     String
+  student       User     @relation("StudentShortlists", fields: [studentId], references: [id])
+  companyId     String?
+  company       Company? @relation(fields: [companyId], references: [id])
+  createdAt     DateTime @default(now())
+
+  @@unique([coordinatorId, studentId, companyId])
+}
+model MockInterview {
+  id             String   @id @default(cuid())
+  studentId      String
+  student        User     @relation("StudentInterviews", fields: [studentId], references: [id])
+  coordinatorId  String?
+  coordinator    User?    @relation("CoordinatorInterviews", fields: [coordinatorId], references: [id])
+  scheduledAt    DateTime
+  duration       Int      @default(30)
+  status         InterviewStatus @default(REQUESTED)
+  meetingLink    String?
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([coordinatorId])
+  @@index([status])
+}
+
+enum InterviewStatus {
+  REQUESTED
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+enum Role {
+  STUDENT
+  COORDINATOR
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
