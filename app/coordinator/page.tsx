@@ -54,7 +54,7 @@ export default function CoordinatorPage() {
     <>
       <Navbar />
       <div className="min-h-screen bg-gray-100">
-        <div className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white">
+        <div className="bg-linear-to-r from-blue-700 to-indigo-800 text-white">
           <div className="container mx-auto px-4 py-6">
             <h1 className="text-3xl font-bold">Coordinator Dashboard</h1>
             <p className="text-blue-100">Welcome, {session?.user?.name}</p>
@@ -107,7 +107,7 @@ export default function CoordinatorPage() {
                 <BarChart data={studentData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" angle={-45} textAnchor="end" height={80} interval={0} />
-                  <YAxis domain={yDomain} tickFormatter={(value) => Math.floor(value)} />
+                  <YAxis domain={yDomain} tickFormatter={(value) => `${Math.floor(value)}`} />
                   <Tooltip formatter={(value) => [`${value} solved`, 'Count']} />
                   <Legend />
                   <Bar dataKey="solved" fill="#3B82F6" name="Solved Questions" />
@@ -125,7 +125,7 @@ export default function CoordinatorPage() {
                     cx="50%"
                     cy="50%"
                     outerRadius={130}
-                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                    label={({ name, percent }) => `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`}
                   >
                     {companyData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
