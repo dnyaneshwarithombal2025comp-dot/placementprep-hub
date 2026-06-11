@@ -11,13 +11,18 @@ import {
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
 
+// Define types for the data structures
+type StudentChartData = { name: string; solved: number };
+type CompanyChartData = { name: string; count: number };
+type StudentListItem = { id: string; name: string | null; email: string; solved: number };
+
 export default function CoordinatorPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [stats, setStats] = useState({ students: 0, solvedTotal: 0, companies: 0 });
-  const [studentData, setStudentData] = useState([]);
-  const [companyData, setCompanyData] = useState([]);
-  const [studentsList, setStudentsList] = useState([]);
+  const [studentData, setStudentData] = useState<StudentChartData[]>([]);
+  const [companyData, setCompanyData] = useState<CompanyChartData[]>([]);
+  const [studentsList, setStudentsList] = useState<StudentListItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -42,7 +47,7 @@ export default function CoordinatorPage() {
   if (loading) return <div className="flex justify-center items-center h-screen">Loading dashboard...</div>;
 
   // Calculate max solved for Y-axis domain (ensures integer steps)
-  const maxSolved = Math.max(...studentData.map(d => d.solved), 1);
+  const maxSolved = studentData.length > 0 ? Math.max(...studentData.map(d => d.solved), 1) : 1;
   const yDomain = [0, Math.ceil(maxSolved * 1.1)];
 
   return (
@@ -149,7 +154,7 @@ export default function CoordinatorPage() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {studentsList.map((student: any) => (
+                  {studentsList.map((student) => (
                     <tr key={student.id} className="hover:bg-gray-50 transition">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{student.name || "—"}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{student.email}</td>
